@@ -1,4 +1,4 @@
-# AI Travel Planner
+# AI Travel Planner Agent
 
 ## Project description
 AI Travel Planner is an AI agent that builds a day-by-day travel plan from your destination, dates, budget and interests. The language model runs on your own laptop with [Ollama](https://ollama.com), with no API key or usage fees. The web app can optionally use the Gemini free tier for speed.
@@ -9,6 +9,8 @@ AI Travel Planner is an AI agent that builds a day-by-day travel plan from your 
 - Web search, weather forecast and currency conversion
 - Follow-up changes ("make day 2 more relaxed")
 - Plan download as a Markdown file
+- Stop button and one-click example trips
+- Warnings for failed searches or cut-off plans
 - Automated tests with GitHub Actions
 
 ## Architecture
@@ -60,8 +62,8 @@ For speed or 8 GB RAM, pull `qwen3.5:2b` instead. The web app prefers it when in
 
 **3. Get the project** and open a terminal in its folder.
 ```bash
-git clone https://github.com/YOUR_USERNAME/ai-travel-planner.git
-cd ai-travel-planner
+git clone https://github.com/Sonu-n-1/Ai-Travel-planner-Agent.git
+cd Ai-Travel-planner-Agent
 ```
 
 **4. Create a virtual environment.**
@@ -84,7 +86,8 @@ pip install -r requirements.txt
 
 **6. If you downloaded a different model, tell the app.**
 
-Windows (PowerShell): `$env:MODEL_NAME="qwen3.5:2b"`
+Windows (PowerShell): `$env:MODEL_NAME="qwen3.5:2b"` or
+with Gemini Api key: `$env:GEMINI_API_KEY="paste-your-key-here"`
 
 macOS or Linux: `export MODEL_NAME=qwen3.5:2b`
 
@@ -92,6 +95,7 @@ macOS or Linux: `export MODEL_NAME=qwen3.5:2b`
 ```bash
 python app.py
 ```
+![App screenshot](screenshot.png)
 
 **8. Your browser opens automatically** (http://127.0.0.1:7860). Fill in the form and click **Plan my trip**.
 

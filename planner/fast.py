@@ -28,6 +28,8 @@ def research(destination, start, days, budget, currency, interests, place):
         weather = pool.submit(get_weather, place["latitude"], place["longitude"], str(start), days)
         notes = "\n\n".join(s.result() for s in searches)
         forecast = weather.result()
+    if "Search unavailable" in notes:
+        notes += "\n\nSome searches failed. Tell the traveller that parts of this plan are unverified."
     system = (
         f"You are a travel planner. Today is {date.today()}. Use simple English. Be very brief: short bullets, about 100 words per day plus 150 words. "
         "Give a day-by-day plan (morning, afternoon, evening), food, transport, a cost table within "
@@ -69,6 +71,8 @@ def ollama_chunks(messages):
         options={"num_ctx": 8192, "temperature": 0.3, "num_predict": 2500},
     ):
         yield chunk.message.content or ""
+        if getattr(chunk, "done_reason", None) == "length":
+            yield "\n\n**The plan hit the length limit. Ask: continue from where you stopped.**"
 
 
 def stream_plan(messages):
@@ -78,4 +82,6 @@ def stream_plan(messages):
     for part in chunks(messages):
         text += part
         yield text
+    if not text.strip():
+        raise RuntimeError("The model returned an empty reply")
     messages.append({"role": "assistant", "content": text})

@@ -1,4 +1,5 @@
 """Web app. Run with: python app.py"""
+import os
 import tempfile
 from datetime import date, timedelta
 
@@ -54,8 +55,11 @@ def change_plan(change, messages):
     yield from respond(messages + [{"role": "user", "content": change}])
 
 
+ENGINE = "Gemini (cloud)" if os.getenv("GEMINI_API_KEY") else "Ollama (on this computer)"
+
 with gr.Blocks(title="AI Travel Planner") as demo:
     gr.Markdown("# AI Travel Planner\nAn AI travel agent. Check prices and opening hours before you travel.")
+    gr.Markdown(f"**Model running on:** {ENGINE}")
     history = gr.State([])
     with gr.Row():
         with gr.Column(scale=1):
@@ -66,6 +70,7 @@ with gr.Blocks(title="AI Travel Planner") as demo:
             currency = gr.Dropdown(["INR", "USD", "EUR", "GBP", "JPY", "AUD", "SGD"], value="INR", label="Currency")
             interests = gr.Textbox(label="Interests", placeholder="forts, street food")
             plan_button = gr.Button("Plan my trip", variant="primary")
+            stop_button = gr.Button("Stop", variant="stop")
         with gr.Column(scale=2):
             output = gr.Markdown("Your plan will appear here. It can take a few minutes.")
             change = gr.Textbox(label="Change the plan", placeholder="Make day 2 more relaxed")
@@ -73,8 +78,16 @@ with gr.Blocks(title="AI Travel Planner") as demo:
             download = gr.File(label="Download plan")
 
     outputs = [output, history, download]
-    plan_button.click(create_plan, [destination, start, days, budget, currency, interests], outputs)
-    change_button.click(change_plan, [change, history], outputs)
+    gr.Examples(
+        [["Jaipur, India", 3, 20000, "forts, street food"],
+         ["Gokarna, India", 3, 15000, "beaches, temples"],
+         ["Mysuru, India", 2, 10000, "palaces, local food"]],
+        [destination, days, budget, interests],
+    )
+
+    planning = plan_button.click(create_plan, [destination, start, days, budget, currency, interests], outputs)
+    changing = change_button.click(change_plan, [change, history], outputs)
+    stop_button.click(None, None, None, cancels=[planning, changing])
 
 if __name__ == "__main__":
     demo.launch(inbrowser=True)

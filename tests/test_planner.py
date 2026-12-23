@@ -28,8 +28,18 @@ def test_agent_runs_tool_then_answers(monkeypatch):
     assert agent.run_agent(messages) == "PLAN"
 
 
+def test_empty_reply_is_an_error(monkeypatch):
+    import pytest
+    from planner import fast
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(fast, "ollama_chunks", lambda m: iter([""]))
+    with pytest.raises(RuntimeError):
+        list(fast.stream_plan([]))
+
+
 def test_fast_mode_streams_and_saves_reply(monkeypatch):
     from planner import fast
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     chunks = [NS(message=NS(content="Day ")), NS(message=NS(content="1"))]
     monkeypatch.setattr(fast.ollama, "chat", lambda **k: iter(chunks))
     monkeypatch.setattr(fast, "pick_model", lambda: "test")
