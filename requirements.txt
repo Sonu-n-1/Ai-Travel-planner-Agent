@@ -1,0 +1,5 @@
+ollama
+ddgs
+requests
+gradio
+google-genai
